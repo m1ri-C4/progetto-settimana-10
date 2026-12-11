@@ -4,6 +4,7 @@ import { API_KEY, API_URL } from "../data/api";
 import { Row, Col, Spinner, Alert, Container } from "react-bootstrap";
 import sun from '../assets/sun.svg';
 import clouds from '../assets/clouds.svg';
+import SearchBar from "../components/SearchBar";
 
 function WeatherDetails() {
     const [details, setDetails] = useState(null);
@@ -104,7 +105,7 @@ function WeatherDetails() {
         <Container fluid className="px-0">
             <Row className="g-0 min-vh-100">
                 <Col xs={12} lg={8} className="order-2 order-lg-1 p-4">
-                    {/* Ricerca, card del meteo e grafico */}
+                    <SearchBar/>
                 </Col>
 
                 <Col xs={12} lg={4} className="weather-summary order-1 order-lg-2 p-4">
