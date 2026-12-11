@@ -1,0 +1,64 @@
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/*welcome page*/
+.btn.entrance-button {
+    --bs-btn-color: #182638;
+    --bs-btn-bg: #ffb591;
+    --bs-btn-border-color: #ffb591;
+    --bs-btn-hover-color: #182638;
+    --bs-btn-hover-bg: #f5a47d;
+    --bs-btn-hover-border-color: #f5a47d;
+}
+
+.entrance-button {
+    transition: transform 160ms ease;
+}
+
+.entrance-button:hover {
+    transform: scale(1.06);
+}
+
+.welcome-image {
+    width: 420px;
+}
+
+.welcome-page {
+    color: #182638;
+    background:
+        radial-gradient(ellipse at 15% 20%, #f8c5ab 0%, transparent 58%),
+        radial-gradient(ellipse at 85% 72%, #c1e0f3 0%, transparent 60%),
+        #fff5eb;
+}
+
+.weather-summary {
+    background-color: #f8d8ba;
+    color: #182638;
+}
+
+/*icone svg*/
+.weather-summary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.weather-summary-icon {
+    position: absolute;
+    top: 3rem;
+    right: 1rem;
+    width: 45%;
+    max-width: 180px;
+    opacity: 0.18;
+    z-index: -1;
+}
+
+.weather-summary {
+    background-color: #f8d8ba;
+    color: #182638;
+}
+
+.sun-event {
+    background-color: rgb(24 38 56 / 10%);
+}
