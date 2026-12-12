@@ -1,29 +1,15 @@
+/* font */
 body {
     font-family: 'Poppins', sans-serif;
 }
 
-/*welcome page*/
-.btn.entrance-button {
-    --bs-btn-color: #182638;
-    --bs-btn-bg: #ffb591;
-    --bs-btn-border-color: #ffb591;
-    --bs-btn-hover-color: #182638;
-    --bs-btn-hover-bg: #f5a47d;
-    --bs-btn-hover-border-color: #f5a47d;
+/* larghezza dashboard su schermi grandi */
+.weather-layout {
+    max-width: 1440px;
+    margin-inline: auto;
 }
 
-.entrance-button {
-    transition: transform 160ms ease;
-}
-
-.entrance-button:hover {
-    transform: scale(1.06);
-}
-
-.welcome-image {
-    width: 420px;
-}
-
+/* welcome page */
 .welcome-page {
     color: #182638;
     background:
@@ -32,18 +18,51 @@ body {
         #fff5eb;
 }
 
-.weather-summary {
-    background-color: #f8d8ba;
+.welcome-image {
+    width: 420px;
+}
+
+/* bottone entra */
+.btn.entrance-button {
+    --bs-btn-color: #182638;
+    --bs-btn-bg: #ffb591;
+    --bs-btn-border-color: #ffb591;
+    --bs-btn-hover-color: #182638;
+    --bs-btn-hover-bg: #f5a47d;
+    --bs-btn-hover-border-color: #f5a47d;
+    transition: transform 160ms ease;
+}
+
+.entrance-button:hover {
+    transform: scale(1.06);
+}
+
+/* sfondo dashboard */
+.weather-dashboard {
+    background:
+        radial-gradient(ellipse at 48% 0%, #b6e2fb 0%, transparent 58%),
+        radial-gradient(ellipse at 52% 100%, #c4e7fc 0%, transparent 50%),
+        radial-gradient(ellipse at 4% 28%, #ffd1bf 0%, transparent 55%),
+        radial-gradient(ellipse at 96% 28%, #ffd0bc 0%, transparent 55%),
+        #e8e2f2;
+}
+
+/* sfondo barra di ricerca, card e grafico */
+.weather-surface {
+    background-color: #fffaf0;
     color: #182638;
 }
 
-/*icone svg*/
+/* pannello meteo a destra */
 .weather-summary {
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    background: linear-gradient(155deg, #ffdbcc, #ffceb5);
+    color: #182638;
 }
 
+/* sole o nuvole dietro al testo */
 .weather-summary-icon {
     position: absolute;
     top: 3rem;
@@ -54,11 +73,51 @@ body {
     z-index: -1;
 }
 
-.weather-summary {
-    background-color: #f8d8ba;
-    color: #182638;
+/* card alba e tramonto */
+.sun-event {
+    background-color: rgb(236 144 106 / 18%);
 }
 
-.sun-event {
-    background-color: rgb(24 38 56 / 10%);
+/* sfondo notte */
+.weather-dashboard--night {
+      background:
+        radial-gradient(ellipse at 25% 0%, #3b2b61 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 70%, #292856 0%, transparent 58%),
+        #10172b;
+    color: #f5f2ff;
+}
+
+/* barra di ricerca, card, grafico, alba e tramonto */
+.weather-dashboard--night .weather-surface,
+.weather-dashboard--night .sun-event {
+    background-color: #202a46;
+    color: inherit;
+}
+
+/* pannello a destra */
+.weather-dashboard--night .weather-summary {
+    background: linear-gradient(155deg, #423367, #242b49);
+    color: inherit;
+}
+
+/* link, testo e placeholder della ricerca */
+.weather-dashboard--night .weather-navbar .nav-link,
+.weather-dashboard--night .form-control,
+.weather-dashboard--night .form-control::placeholder {
+    color: #f5f2ff;
+}
+
+.weather-dashboard--night .form-control {
+    background-color: #2c3554;
+    border-color: #495373;
+}
+
+/* luna, nuvole e icona del menu */
+.weather-dashboard--night .weather-summary-icon,
+.weather-dashboard--night .navbar-toggler-icon {
+    filter: brightness(0) invert(1);
+}
+
+.weather-dashboard--night .weather-summary-icon {
+    opacity: 0.4;
 }

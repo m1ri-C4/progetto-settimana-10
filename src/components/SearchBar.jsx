@@ -3,7 +3,8 @@ import { NavLink, useNavigate } from "react-router-dom";
 import soleNuvole from '../assets/sole-nuvole.png';
 import { useState } from "react";
 
-function SearchBar({ query, changeQuery }) {
+function SearchBar() {
+    const [query, setQuery] = useState('');
 
     const navigate = useNavigate();
 
@@ -20,10 +21,7 @@ function SearchBar({ query, changeQuery }) {
             <Navbar expand="lg" className="weather-navbar">
                 <Container fluid>
                     <Navbar.Brand as={NavLink} to='/'><img src={soleNuvole} alt="solenuvole" width={100} /> </Navbar.Brand>
-                    <Navbar.Toggle aria-controls='basic-navbar-nav' />
-                    <Navbar.Collapse id="basic-navbar-nav">
-                        <Nav className="align-items-lg-center gap-0 gap-lg-3">
-                            <Form
+                    <Form
                                 onSubmit={handleSubmit}>
 
                                 <Form.Control
@@ -32,9 +30,13 @@ function SearchBar({ query, changeQuery }) {
                                     className="me-2"
                                     aria-label="Search"
                                     value={query}
-                                    onChange={(e) => changeQuery(e.target.value)}
+                                    onChange={(e) => setQuery(e.target.value)}
                                 />
                             </Form>
+                    <Navbar.Toggle aria-controls='basic-navbar-nav' />
+                    <Navbar.Collapse id="basic-navbar-nav">
+                        <Nav className="align-items-lg-center gap-0 gap-lg-3">
+                            
                         </Nav>
                         <Nav className='me-auto fw-bold text-black'>
                             <NavLink to='/' className='nav-link'>Home</NavLink>

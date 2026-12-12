@@ -4,23 +4,18 @@ import { API_KEY, API_URL } from "../data/api";
 import { Row, Col, Spinner, Alert, Container } from "react-bootstrap";
 import sun from '../assets/sun.svg';
 import clouds from '../assets/clouds.svg';
+import moon from '../assets/moon.svg';
 import SearchBar from "../components/SearchBar";
+const NEW_API = 'https://api.openweathermap.org/geo/1.0/direct'
+const FORECAST_API_URL = 'https://api.openweathermap.org/data/2.5/forecast';
 
 function WeatherDetails() {
     const [details, setDetails] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [fetchError, setFetchError] = useState(null);
+    const [forecast, setForecast] = useState(null);
 
-    // Qui lat e lon arrivano dalla risposta della Geocoding API
-    const params = new URLSearchParams({
-        lat: '41.90',
-        lon: '12.50',
-        units: 'metric',
-        lang: 'it',
-        appid: API_KEY,
-    });
-
-    const url = `${API_URL}?${params.toString()}`;
+    const { city } = useParams();
 
     useEffect(() => {
         const fetchDetails = async () => {
@@ -29,11 +24,44 @@ function WeatherDetails() {
             setFetchError(null);
 
             try {
+                const newParmans = new URLSearchParams({
+                    q: city,
+                    limit: 1,
+                    appid: API_KEY,
+                });
+
+                const newUrl = `${NEW_API}?${newParmans.toString()}`;
+                const newResponse = await fetch(`${newUrl}`);
+                if (!newResponse.ok) { throw new Error(`HTTP ${newResponse.status}`); }
+
+                const newData = await newResponse.json();
+                if (newData.length === 0) { throw new Error(`Città non trovata`); }
+
+                const params = new URLSearchParams({
+                    lat: newData[0].lat,
+                    lon: newData[0].lon,
+                    units: 'metric',
+                    lang: 'it',
+                    appid: API_KEY,
+                });
+
+                const url = `${API_URL}?${params.toString()}`;
                 const response = await fetch(`${url}`);
                 if (!response.ok) { throw new Error(`HTTP ${response.status}`); }
 
                 const data = await response.json();
                 setDetails(data);
+
+                //previsioni
+                const forecastUrl = `${FORECAST_API_URL}?${params.toString()}`;
+                const forecastResponse = await fetch(forecastUrl);
+
+                if (!forecastResponse.ok) {
+                    throw new Error(`HTTP ${forecastResponse.status}`);
+                }
+
+                const forecastData = await forecastResponse.json();
+                setForecast(forecastData);
 
             } catch (err) {
                 setFetchError(err.message);
@@ -42,7 +70,7 @@ function WeatherDetails() {
             }
         };
         fetchDetails();
-    }, []);
+    }, [city]);
 
     // aggiorna l'orario ogni secondo e ferma il timer quando si esce dalla pagina
     const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
@@ -71,10 +99,33 @@ function WeatherDetails() {
         return relativeTime.format(Math.round(seconds / 3600), 'hour');
     };
 
-    const { city } = useParams();
+    if (isLoading) {
+        return (
+            <Container
+                fluid
+                className="weather-dashboard min-vh-100 d-flex flex-column align-items-center justify-content-center gap-3"
+                role="status"
+            >
+                <Spinner animation="border" aria-hidden="true" />
+                <span>Caricamento del meteo…</span>
+            </Container>
+        );
+    }
 
-    if (isLoading) return <Spinner animation="border" />;
-    if (fetchError) return <Alert variant="danger">{fetchError}</Alert>;
+    if (fetchError) {
+        return (
+            <Container fluid className="weather-dashboard min-vh-100 p-3 p-xl-4">
+                <div className="weather-surface rounded-4 mb-3">
+                    <SearchBar />
+                </div>
+
+                <Alert variant="danger" className="mb-0">
+                    {fetchError}
+                </Alert>
+            </Container>
+        );
+    }
+
     if (!details) return null;
 
     // da siglia 'IT' a nome 'Italia'
@@ -82,8 +133,10 @@ function WeatherDetails() {
     const countryName = regionNames.of(details.sys.country);
 
     //icone di sfondo in base al tempo
+    const isNight = now < details.sys.sunrise || now >= details.sys.sunset;
+
     const weatherImages = {
-        Clear: sun,
+        Clear: isNight ? moon : sun,
         Clouds: clouds,
     };
 
@@ -100,65 +153,166 @@ function WeatherDetails() {
         });
     };
 
+    //data del giorno corrente
+    const today = new Date();
+    const nameMonth = today.toLocaleDateString('it-IT', { month: 'long' });
+    const nameDayWeek = today.toLocaleDateString('it-IT', { weekday: 'long' });
+
+    const upper = (str) => str.charAt(0).toUpperCase() + str.slice(1)
+    const NameDayUpper = upper(nameDayWeek);
+    const NameMonthUpper = upper(nameMonth);
+
+    const day = today.getDate();
+    const year = today.getFullYear();
+
     return (
 
-        <Container fluid className="px-0">
-            <Row className="g-0 min-vh-100">
-                <Col xs={12} lg={8} className="order-2 order-lg-1 p-4">
-                    <SearchBar/>
+        <Container fluid className={`weather-dashboard min-vh-100 p-3 p-xl-4 ${isNight ? 'weather-dashboard--night' : ''}`}>
+            <Row className="weather-layout g-3 g-xl-4">
+                {/* Colonna sinistra */}
+                <Col xs={12} lg={8} className="order-2 order-lg-1">
+                    <div className="d-flex flex-column gap-3 gap-xl-4">
+                        <div className="weather-surface rounded-4 px-2">
+                            <SearchBar />
+                        </div>
+
+                        <div>
+                            <h5 className="fw-bold">{NameMonthUpper} {year}</h5>
+                            <p>{NameDayUpper} {day} {NameMonthUpper} {year}</p>
+                        </div>
+
+                        <Row className="g-3">
+
+                            {/* Vento */}
+                            <Col xs={12} md={6}>
+                                <div className="weather-surface h-100 rounded-4 p-3 p-xl-4 py-xxl-5 d-flex align-items-center gap-3">
+                                    <i className="bi bi-wind fs-1 lh-1" aria-hidden="true" />
+                                    <div className="border-start ps-3">
+                                        <div>Vento</div>
+                                        <strong className="d-block fs-3">
+                                            {(details.wind.speed * 3.6).toFixed(1)} km/h
+                                        </strong>
+                                    </div>
+                                </div>
+                            </Col>
+
+                            {/* Probabilità di pioggia */}
+                            <Col xs={12} md={6}>
+                                <div className="weather-surface h-100 rounded-4 p-3 p-xl-4 py-xxl-5 d-flex align-items-center gap-3">
+                                    <i className="bi bi-cloud-rain fs-1 lh-1" aria-hidden="true" />
+                                    <div className="border-start ps-3">
+                                        <div>Probabilità di pioggia</div>
+                                        <strong className="d-block fs-3">
+                                            {forecast?.list?.[0]?.pop != null
+                                                ? `${Math.round(forecast.list[0].pop * 100)}%`
+                                                : '—'}
+                                        </strong>
+                                    </div>
+                                </div>
+                            </Col>
+
+                            {/* Temperatura */}
+                            <Col xs={12} md={6}>
+                                <div className="weather-surface h-100 rounded-4 p-3 p-xl-4 py-xxl-5 d-flex align-items-center gap-3">
+                                    <i className="bi bi-thermometer-half fs-1 lh-1" aria-hidden="true" />
+                                    <div className="border-start ps-3">
+                                        <div>Temperatura</div>
+                                        <strong className="d-block fs-3">
+                                            {Math.round(details.main.temp)} °C
+                                        </strong>
+                                    </div>
+                                </div>
+                            </Col>
+
+                            {/* Umidità */}
+                            <Col xs={12} md={6}>
+                                <div className="weather-surface h-100 rounded-4 p-3 p-xl-4 py-xxl-5 d-flex align-items-center gap-3">
+                                    <i className="bi bi-droplet fs-1 lh-1" aria-hidden="true" />
+                                    <div className="border-start ps-3">
+                                        <div>Umidità</div>
+                                        <strong className="d-block fs-3">
+                                            {details.main.humidity}%
+                                        </strong>
+                                    </div>
+                                </div>
+                            </Col>
+                        </Row>
+
+                        <section className="weather-surface rounded-4 p-3 p-xl-4">
+                            <h2 className="h5 fw-semibold mb-3">
+                                Temperature dei prossimi giorni
+                            </h2>
+                            {/* Qui inseriremo il grafico */}
+                        </section>
+                    </div>
                 </Col>
 
-                <Col xs={12} lg={4} className="weather-summary order-1 order-lg-2 p-4">
-                    <section className="weather-summary rounded-4 p-4">
-
+                {/* Pannello meteo a destra */}
+                <Col xs={12} lg={4} className="order-1 order-lg-2">
+                    <section className="weather-summary h-100 rounded-4 p-3 p-xl-4">
                         <div className="d-flex justify-content-between align-items-start gap-3">
                             <div>
-                                <h4 className="h3 mb-1">{city}</h4>
-                                <p className="mb-0">{countryName}</p>
+                                <h1 className="display-6 fw-bold mb-1">{city}</h1>
+                                <p className="fs-5 mb-0">{countryName}</p>
                             </div>
 
-                            <span className="fs-4">{formatTime(now)}</span>
+                            <span className="fs-5">{formatTime(now)}</span>
                         </div>
 
                         {weatherImage && (
-                            <img src={weatherImage} alt="" className="weather-summary-icon" />
+                            <img
+                                src={weatherImage}
+                                alt=""
+                                className="weather-summary-icon"
+                            />
                         )}
 
-                        <div className="mt-4 mt-lg-5 pt-lg-4">
-                            <h4>{Math.round(details.main.temp)} °C</h4>
-                            <p>{details.weather[0].description}</p>
+                        <div className="py-4 py-xl-5">
+                            <p className="display-4 fw-bold mb-1">
+                                {Math.round(details.main.temp)} °C
+                            </p>
+                            <p className="fs-5 mb-0">
+                                {details.weather[0].description}
+                            </p>
                         </div>
 
-                        <hr />
+                        <hr className="mt-0 mb-4" />
 
-                        <h2 className="h5 mt-4 mt-lg-5 mb-4 mb-lg-5">
-                            Alba e tramonto
-                        </h2>
+                        <h2 className="h5 fw-semibold mb-3">Alba e tramonto</h2>
 
-                        <div className="d-grid gap-3 gap-lg-4">
-                            <div className="sun-event d-flex flex-wrap align-items-center gap-3 rounded-4 p-3">
-                                <i className="bi bi-sunrise fs-3" aria-hidden="true" />
-                                <div>
+                        <Row className="g-3">
+                            {/* Alba */}
+                            <Col xs={6} lg={12} xl={6}>
+                                <div className="sun-event h-100 rounded-4 p-3 text-center">
+                                    <i className="bi bi-sunrise fs-2" aria-hidden="true" />
                                     <div>Alba</div>
-                                    <strong className="fs-5">{formatTime(details.sys.sunrise)}</strong>
+                                    <strong className="d-block fs-4">
+                                        {formatTime(details.sys.sunrise)}
+                                    </strong>
+                                    <div className="small">
+                                        {formatRelativeTime(details.sys.sunrise)}
+                                    </div>
                                 </div>
-                                <span className="ms-auto">{formatRelativeTime(details.sys.sunrise)}</span>
-                            </div>
+                            </Col>
 
-                            <div className="sun-event d-flex flex-wrap align-items-center gap-3 rounded-4 px-3 py-3 py-lg-4">
-                                <i className="bi bi-sunset fs-3" aria-hidden="true" />
-                                <div>
+                            {/* Tramonto */}
+                            <Col xs={6} lg={12} xl={6}>
+                                <div className="sun-event h-100 rounded-4 p-3 text-center">
+                                    <i className="bi bi-sunset fs-2" aria-hidden="true" />
                                     <div>Tramonto</div>
-                                    <strong className="fs-5">{formatTime(details.sys.sunset)}</strong>
+                                    <strong className="d-block fs-4">
+                                        {formatTime(details.sys.sunset)}
+                                    </strong>
+                                    <div className="small">
+                                        {formatRelativeTime(details.sys.sunset)}
+                                    </div>
                                 </div>
-                                <span className="ms-auto">{formatRelativeTime(details.sys.sunset)}</span>
-                            </div>
-                        </div>
+                            </Col>
+                        </Row>
                     </section>
                 </Col>
             </Row>
-
-        </Container >
+        </Container>
 
     );
 }
