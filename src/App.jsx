@@ -8,7 +8,7 @@ function App() {
   return (
     <>
     <Routes>
-      <Route  path='/' element={<Weather/>}/>
+      <Route path='/' element={<Weather/>}/>
       <Route path='/meteo/:city' element={<WeatherDetails/> }/>
       <Route path='*' element={<NotFound />} /> 
     </Routes>

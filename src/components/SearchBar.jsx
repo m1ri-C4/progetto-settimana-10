@@ -20,7 +20,7 @@ function SearchBar() {
         <>
             <Navbar expand="lg" className="weather-navbar">
                 <Container fluid>
-                    <Navbar.Brand as={NavLink} to='/'><img src={soleNuvole} alt="solenuvole" width={100} /> </Navbar.Brand>
+                    <Navbar.Brand as={NavLink} to='/'><img src={soleNuvole} alt="solenuvole" width={80} /> </Navbar.Brand>
                     <Form
                                 onSubmit={handleSubmit}>
 

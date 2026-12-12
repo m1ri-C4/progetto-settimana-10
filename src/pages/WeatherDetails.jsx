@@ -6,6 +6,7 @@ import sun from '../assets/sun.svg';
 import clouds from '../assets/clouds.svg';
 import moon from '../assets/moon.svg';
 import SearchBar from "../components/SearchBar";
+import ForecastChart from "../components/ForecastChart";
 const NEW_API = 'https://api.openweathermap.org/geo/1.0/direct'
 const FORECAST_API_URL = 'https://api.openweathermap.org/data/2.5/forecast';
 
@@ -35,7 +36,7 @@ function WeatherDetails() {
                 if (!newResponse.ok) { throw new Error(`HTTP ${newResponse.status}`); }
 
                 const newData = await newResponse.json();
-                if (newData.length === 0) { throw new Error(`Città non trovata`); }
+                if (newData.length === 0) { throw new Error(`Città non trovata, prova con un altra!`); }
 
                 const params = new URLSearchParams({
                     lat: newData[0].lat,
@@ -99,11 +100,15 @@ function WeatherDetails() {
         return relativeTime.format(Math.round(seconds / 3600), 'hour');
     };
 
+    //icone di sfondo in base al tempo
+    const isNight = details ? now < details.sys.sunrise || now >= details.sys.sunset : false;
+    const dashboardClass = `weather-dashboard min-vh-100${isNight ? ' weather-dashboard--night' : ''}`;
+
     if (isLoading) {
         return (
             <Container
                 fluid
-                className="weather-dashboard min-vh-100 d-flex flex-column align-items-center justify-content-center gap-3"
+                className={`${dashboardClass} d-flex flex-column align-items-center justify-content-center gap-3`}
                 role="status"
             >
                 <Spinner animation="border" aria-hidden="true" />
@@ -114,7 +119,7 @@ function WeatherDetails() {
 
     if (fetchError) {
         return (
-            <Container fluid className="weather-dashboard min-vh-100 p-3 p-xl-4">
+            <Container fluid className={`${dashboardClass} p-3 p-xl-4`}>
                 <div className="weather-surface rounded-4 mb-3">
                     <SearchBar />
                 </div>
@@ -132,8 +137,6 @@ function WeatherDetails() {
     const regionNames = new Intl.DisplayNames(['it'], { type: 'region' });
     const countryName = regionNames.of(details.sys.country);
 
-    //icone di sfondo in base al tempo
-    const isNight = now < details.sys.sunrise || now >= details.sys.sunset;
 
     const weatherImages = {
         Clear: isNight ? moon : sun,
@@ -238,11 +241,12 @@ function WeatherDetails() {
                             </Col>
                         </Row>
 
+                        {/*Grafico */}
                         <section className="weather-surface rounded-4 p-3 p-xl-4">
                             <h2 className="h5 fw-semibold mb-3">
                                 Temperature dei prossimi giorni
                             </h2>
-                            {/* Qui inseriremo il grafico */}
+                            <ForecastChart forecast={forecast} isNight={isNight} />
                         </section>
                     </div>
                 </Col>
@@ -282,7 +286,7 @@ function WeatherDetails() {
 
                         <Row className="g-3">
                             {/* Alba */}
-                            <Col xs={6} lg={12} xl={6}>
+                            <Col xs={6} lg={12}>
                                 <div className="sun-event h-100 rounded-4 p-3 text-center">
                                     <i className="bi bi-sunrise fs-2" aria-hidden="true" />
                                     <div>Alba</div>
@@ -296,7 +300,7 @@ function WeatherDetails() {
                             </Col>
 
                             {/* Tramonto */}
-                            <Col xs={6} lg={12} xl={6}>
+                            <Col xs={6} lg={12}>
                                 <div className="sun-event h-100 rounded-4 p-3 text-center">
                                     <i className="bi bi-sunset fs-2" aria-hidden="true" />
                                     <div>Tramonto</div>
